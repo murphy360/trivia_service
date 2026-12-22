@@ -20,6 +20,9 @@ cp .env.example .env
 # web search, so no separate search API key is needed.
 ```
 
+The service refuses to start while `TRIVIA_SERVICE_API_KEY` is empty or still the
+`change-me` placeholder. Make one with `openssl rand -hex 32`.
+
 ## Run
 
 ```bash
@@ -27,7 +30,8 @@ docker compose up --build
 ```
 
 The API is served at `http://localhost:8000`. SQLite data persists in `./data` on the
-host via the mounted volume.
+host via the mounted volume. The container runs as UID 1000, so that directory must be
+writable by it: `sudo chown -R 1000 ./data` once, if root created it.
 
 A manual test console is served at `http://localhost:8000/ui` — paste in your
 `TRIVIA_SERVICE_API_KEY`, submit a generation request, and browse stored questions,

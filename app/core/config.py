@@ -1,13 +1,28 @@
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+PLACEHOLDER_KEYS = {"", "change-me"}
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     service_api_key: str = Field(alias="TRIVIA_SERVICE_API_KEY")
+
+    @field_validator("service_api_key")
+    @classmethod
+    def _key_is_chosen(cls, value: str) -> str:
+        # An empty key, or the placeholder from .env.example, is a key nobody chose:
+        # refuse to start rather than serve the API behind it.
+        if value.strip() in PLACEHOLDER_KEYS:
+            raise ValueError(
+                "TRIVIA_SERVICE_API_KEY is empty or the .env.example placeholder; "
+                "set a real key (for example: openssl rand -hex 32)"
+            )
+        return value
 
     anthropic_api_key: str | None = Field(default=None, alias="ANTHROPIC_API_KEY")
     anthropic_model: str = Field(default="claude-sonnet-5", alias="ANTHROPIC_MODEL")
