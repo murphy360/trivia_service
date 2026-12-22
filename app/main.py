@@ -5,11 +5,13 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.api import generate, health, questions
+from app.core.config import get_settings
 from app.core.db import init_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    get_settings()  # a missing or placeholder API key stops start-up here
     await init_db()
     yield
 
